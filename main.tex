@@ -1,0 +1,397 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,graphicx,caption,placeins,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\captionsetup{font=small,labelfont=bf,skip=7pt}
+\setlength{\emergencystretch}{1.5em}
+
+\hypersetup{
+  pdftitle={First appearances and the optimal online minimum-degree budget},
+  pdfauthor={Yitzchak Shmalo},
+  pdfsubject={Exact leading online budget constant c_k for achieving minimum degree k at the exact hitting time of the random graph process}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\ex}{\mathcal{E}_k}
+\newcommand{\defi}{\mathcal{D}_k}
+
+\title[First appearances and optimal online minimum-degree budget]{First appearances and the optimal online minimum-degree budget}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{05C80, 60C05, 68W27}
+\keywords{Random graph process, online algorithms, minimum degree, budget-constrained builder, hitting time}
+
+\begin{document}
+
+\begin{abstract}
+Consider a uniformly random ordering of the edges of $K_n$ where a builder accepts or rejects each arriving edge irrevocably and must achieve minimum degree at least $k$ by the exact hitting time $\tau_k$ when the exposed graph first reaches minimum degree $k$. Answering an open question of Katsamaktsis and Letzter, we determine the exact leading budget constant for every fixed integer $k \ge 2$: $c_k = k/2 + \frac{1}{2} \int_0^1 \E[(\operatorname{Poisson}(u) - k + 1)_+]\,\mathrm{d}u$. In particular, $c_2 = 5/4 - 1/(2e)$ and $c_3 = 9/4 - 2/e$, with $1/(2e(k + 1)!) \le c_k - k/2 \le 1/(2(k + 1)!) < 2^{-k}$. For the lower bound, a coupling to a fresh random graph process shows that any asymptotically successful strategy must purchase all but $o(n)$ first-appearance edges over every fixed linear prefix. For the upper bound, a three-phase online rule purchases first appearances, pairs remaining degree deficits, and completes greedily.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $N = \binom{n}{2}$ and let $e_1, \dots, e_N$ be a uniformly random permutation of $E(K_n)$, with exposed graph $G_m = ([n], \{e_1, \dots, e_m\})$. Upon seeing $e_m$, Builder irrevocably decides whether to purchase it, using the exposed history and private randomness, forming $B_m \subseteq G_m$. Let
+\[
+\tau_k = \min\{m : \delta(G_m) \ge k\}
+\]
+be the minimum-degree-$k$ hitting time. A sequence of strategies is \emph{successful} if $\Pp(\delta(B_{\tau_k}) \ge k) \to 1$ as $n \to \infty$, and $c_k$ denotes the infimum of constants $c$ admitting a successful sequence with deterministic budget cap at most $(c + o(1)) n$.
+
+Frieze, Krivelevich, and Michaeli~\cite{FKM2025} introduced this budget-constrained random graph process (see also~\cite{Anastos2022,AF2019} for related non-hitting-time and conditioned models). Ordinary greedy—purchasing every edge incident to a vertex of purchased degree below $k$—has asymptotic budget $o_k n$, where
+\begin{equation}\label{eq:greedy}
+o_k = \frac{k}{2} + \frac{1}{4} \sum_{i = 0}^{k - 1} \binom{2i}{i} 4^{-i}.
+\end{equation}
+Katsamaktsis and Letzter~\cite[Proposition~2.9 and Theorem~1.1]{KL2025} proved $c_1 = 3/4$ (Theorem~1.3) and established the upper bound $c_k \le k/2 + 2^{-k}$ for every fixed $k \ge 2$, leaving the exact value of $c_k$ open in Section~5 (a question noted as remaining open in~\cite[Section~1.1]{EGNS2026}).
+
+Let $U \sim \operatorname{Uniform}[0, 1]$, and conditionally on $U$, let $X \sim \operatorname{Poisson}(U)$. Put $D = 1 + X$ and define the positive series
+\begin{equation}\label{eq:ak}
+a_k = \E\bigl[\pos{1 + X - k}\bigr] = \sum_{j = k}^\infty \frac{j - k + 1}{j!} \int_0^1 e^{-u} u^j\,\mathrm{d}u,
+\end{equation}
+where $x_+ = \max\{x, 0\}$.
+
+\begin{theorem}[Optimal online minimum-degree budget]\label{thm:main}
+For every fixed integer $k \ge 2$,
+\begin{equation}\label{eq:answer}
+c_k = \frac{k}{2} + \frac{a_k}{2}.
+\end{equation}
+More precisely, every successful sequence of strategies satisfies $\Pp\bigl(e(B_{\tau_k}) \ge (c_k - \eta) n\bigr) \to 1$ for every fixed $\eta > 0$. Conversely, for each fixed $\eta > 0$ there is a successful sequence with deterministic budget cap $\lceil (c_k + \eta) n \rceil$, and a diagonal choice achieves budget $(c_k + o(1)) n$.
+\end{theorem}
+
+Intuitively, why does the unavoidable online penalty $a_k / 2$ above the offline degree-sum bound $k / 2$ equal half the mean excess degree above $k$ of the \emph{first-appearance graph} $F$ (the subgraph of edges that arrive when at least one endpoint is still isolated)? If Builder rejects a vertex's very first incident edge during a fixed linear prefix $m = \lfloor A n \rfloor$, that vertex stays isolated in $B_m$ with constant probability $e^{-2A}$ while already having degree at least $1$ in $G_m$. Coupling the remaining stream to an independent random graph process shows that with probability roughly $1/n$ each such vertex is the unique vertex of degree $k - 1$ just before the fresh process hits minimum degree $k$: its already-exposed rejected edge closes the original graph $G$ early, leaving Builder permanently stuck at degree at most $k - 1$. Thus Builder must buy all but $o(n)$ edges of $F$, locking in $\ex(F) \approx a_k n$ unavoidable excess half-edges; conversely, buying $F$ first, pairing remaining degree deficits over a long linear window, and finishing greedily adds only $o(n)$ extra excess (Figure~\ref{fig:budget}).
+
+Table~\ref{tab:values} compares $c_k$ against $k/2 + 2^{-k}$ and $o_k$ for $2 \le k \le 6$. Section~\ref{sec:prelim} records the exposed-process hitting-time estimates. Section~\ref{sec:obstruction} proves the conditional isolation obstruction and necessity of first appearances. Section~\ref{sec:excess} derives the mixed-Poisson degree law and concentration of $\ex(F)$ and proves the lower bound in Theorem~\ref{thm:main}. Section~\ref{sec:upper} analyzes the three-phase strategy attaining $c_k$. Section~\ref{sec:eval} establishes exact closed forms, factorial enclosures, computational checks, and open questions.
+
+\begin{table}[tbp]
+\centering
+\caption{Exact budget constants rounded to 12 decimals (formula evaluations, not simulations).}
+\label{tab:values}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$k$ & Optimal $c_k = k/2 + a_k/2$ & Prior upper bound $k/2 + 2^{-k}$ & Ordinary greedy $o_k$ \\
+\midrule
+2 & 1.066060279414 & 1.250000000000 & 1.375000000000 \\
+3 & 1.514241117657 & 1.625000000000 & 1.968750000000 \\
+4 & 2.002572654436 & 2.062500000000 & 2.546875000000 \\
+5 & 2.500398269652 & 2.531250000000 & 3.115234375000 \\
+6 & 3.000053808283 & 3.015625000000 & 3.676757812500 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_optimal_budget_comparison.pdf}
+\caption{Exact leading budget constants for $2 \le k \le 10$. (a) Optimal budget $c_k = k/2 + a_k/2$, offline degree-sum lower bound $k/2$, prior bound $k/2 + 2^{-k}$~\cite{KL2025}, and ordinary greedy $o_k$. (b) Positive unavoidable excess $a_k/2$ on a logarithmic scale, enclosed in $[1/(2e(k+1)!), 1/(2(k+1)!)]$.}
+\label{fig:budget}
+\end{figure}
+
+\section{Elementary estimates for the exposed process}\label{sec:prelim}
+
+Write $Z_m$ for the set of isolated vertices in $G_m$, $Y_m$ for vertices nonisolated in $G_m$ but isolated in $B_m$, and $q_{n, k}$ for the probability that a uniformly random edge process on $K_n$ has a unique vertex of degree below $k$ immediately before $\tau_k$. Floors in time parameters do not affect the asymptotics.
+
+\begin{lemma}[Degree counts and maximum degree]\label{lem:degrees}
+For $m = O(n \log n)$, $\lambda = 2m/n \ge 1$, and fixed integer $r \ge 0$,
+\[
+\Pp\bigl(d_{G_m}(v) = r\bigr) = (1 + o(1)) e^{-\lambda} \frac{\lambda^r}{r!},
+\]
+and the joint probability for two distinct vertices is $(1 + o(1))$ times the square. Hence whenever $n e^{-\lambda} \lambda^r \to \infty$, the number of degree-$r$ vertices is $(1 + o_{\Pp}(1)) n e^{-\lambda} \lambda^r / r!$. Moreover, for fixed $C > 0$, $|Z_{\lfloor C n \rfloor}| / n \xrightarrow{\Pp} e^{-2C}$ and $\Delta(G_{\lfloor C n \rfloor}) \le \log n$ with high probability.
+\end{lemma}
+
+\begin{proof}
+The one- and two-vertex degree probabilities are
+\[
+\frac{\binom{n - 1}{r}\binom{N - n + 1}{m - r}}{\binom{N}{m}}, \qquad \frac{1}{\binom{N}{m}} \sum_{b = 0}^1 \binom{n - 2}{r - b}^2 \binom{N - 2n + 3}{m - 2r + b}.
+\]
+Falling-factorial expansion yields the Poisson factors with error $O(\log^2 n / n)$, and the $b = 1$ term is smaller by $O(1/(n \lambda))$ than $b = 0$, giving variance $o((\E W)^2) + O(\E W)$ and hence Chebyshev concentration. The same calculation at $m = \lfloor C n \rfloor$ gives $|Z_m|/n \xrightarrow{\Pp} e^{-2C}$, while a hypergeometric union bound yields $\Pp(\Delta(G_{\lfloor C n \rfloor}) \ge \log n) \le n (O(C)/\log n)^{\log n} = o(1)$.
+\end{proof}
+
+\begin{lemma}[Unique deficient vertex at $\tau_k$]\label{lem:unique}
+For every fixed $k \ge 1$, $q_{n, k} \to 1$ as $n \to \infty$.
+\end{lemma}
+
+\begin{proof}
+Set $m_0 = \lfloor \frac{1}{3} n \log n \rfloor$ and $m_1 = \lfloor n \log n \rfloor$. By Lemma~\ref{lem:degrees}, $m_0 < \tau_k \le m_1$ with high probability. The set $S = \{v : d_{G_{m_0}}(v) < k\}$ has expected size $O(n^{1/3}(\log n)^{k - 1})$, so $|S| \le n^{2/5}$ with high probability. Conditional on $G_{m_0}$ with $|S| \le n^{2/5}$, each step between $m_0$ and $m_1$ places an edge inside $S$ with probability at most $\binom{|S|}{2}/(N - m_1) = O(n^{-6/5})$, so by a union bound no edge joins two vertices of $S$ between $m_0$ and $m_1$ with high probability. Since every vertex deficient just before $\tau_k$ lies in $S$, the hitting edge $e_{\tau_k}$ cannot repair two deficient vertices simultaneously; thus exactly one vertex is deficient (of degree $k - 1$) immediately before $\tau_k$.
+\end{proof}
+
+\begin{lemma}[Future edges before $\tau_k$]\label{lem:future}
+Fix $C > 0$ and $k \ge 2$, and set $m = \lfloor C n \rfloor$. With high probability, every vertex has at least $k - 1$ incident edges among $e_{m + 1}, \dots, e_{\tau_k}$.
+\end{lemma}
+
+\begin{proof}
+Let $t = \bigl\lfloor \frac{n}{2}(\log n + (k - 3/2)\log\log n)\bigr\rfloor$. Conditioning on $G_m$ with $\Delta(G_m) \le \log n$, the degree of a vertex $v$ in $G_{m + t} \setminus G_m$ is hypergeometric with population $N - m$, marked set $n - 1 - d_{G_m}(v)$, and sample size $t$, so $\Pp(d_{G_{m + t} \setminus G_m}(v) \le k - 2 \mid G_m) = O(n^{-1} (\log n)^{-1/2})$ uniformly over such histories. A union bound gives $\delta(G_{m + t} \setminus G_m) \ge k - 1$ with high probability. Meanwhile, in $G_{m + t}$ the expected count of degree-$(k - 1)$ vertices is asymptotic to $e^{-2C} \sqrt{\log n} / (k - 1)! \to \infty$, so Lemma~\ref{lem:degrees} gives $\tau_k > m + t$ with high probability.
+\end{proof}
+
+\section{Conditional obstruction and necessity of first appearances}\label{sec:obstruction}
+
+An edge $e_i$ is a \emph{first-appearance edge} if at least one of its endpoints is isolated in $G_{i - 1}$. Let $F_m$ be the graph of first-appearance edges among $e_1, \dots, e_m$, $F = F_N$, and $R_m = e(F_m \setminus B_m)$ the number of rejected first-appearance edges up to time $m$.
+
+\begin{lemma}[Conditional obstruction from purchased isolates]\label{lem:obstruction}
+For $1 \le k \le n - 1$, conditional on any exposed and purchased history $(G_m, B_m)$ through time $m$, every continuation strategy satisfies
+\begin{equation}\label{eq:obstruction}
+\Pp\bigl(\delta(B_{\tau_k}) < k \mid \text{history}\bigr) \ge q_{n, k} \frac{n - k}{n - 1} \frac{|Y_m|}{n}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $\tau_k \le m$ and $Y_m \ne \emptyset$, failure has already occurred. Otherwise let $H = G_m$, draw an independent infinite sequence of uniform edges of $K_n$ with replacement, keep first occurrences to form a fresh uniform edge process, and delete all edges of $H$ to couple with the actual continuation after time $m$. Let $\sigma$ be the minimum-degree-$k$ hitting time of the fresh process. On the event (of probability $q_{n, k}$) that the fresh graph $J$ immediately before $\sigma$ has a unique deficient vertex $w$ (with $d_J(w) = k - 1$ and $d_J(u) \ge k$ for all $u \ne w$), label symmetry makes $w$ uniform on $[n]$ and its $k - 1$ neighbors in $J$ uniform in $[n] \setminus \{w\}$.
+
+For each $v \in Y_m$, fix an incident edge $f_v \in E(H)$. Conditional on $w = v$, the probability that $f_v \notin E(J)$ is $(n - k)/(n - 1)$. Whenever $w = v$ and $f_v \notin E(J)$, the union $H \cup J$ has minimum degree at least $k$ (since $f_v$ supplies the $k$-th edge at $v$), so the original hitting time $\tau_k$ occurs at or before the coupled instant corresponding to $H \cup J$. Yet $v$ was isolated in $B_m$ and receives at most $k - 1$ newly exposed incident edges in $J \setminus H$ by that instant, forcing $d_{B_{\tau_k}}(v) \le k - 1 < k$. Summing these disjoint events over $v \in Y_m$ proves~\eqref{eq:obstruction}.
+\end{proof}
+
+\begin{proposition}[Asymptotic necessity of first appearances]\label{prop:necessary}
+For any successful sequence of strategies and any fixed $A > 0$, with $m = \lfloor A n \rfloor$, we have $\E R_m = o(n)$ and $R_m = o_{\Pp}(n)$.
+\end{proposition}
+
+\begin{proof}
+Lemmas~\ref{lem:unique} and~\ref{lem:obstruction} yield $\E|Y_m| = o(n)$. Let $T_m$ count vertices whose first incident edge arrives by time $m$ and is rejected; clearly $R_m \le T_m$. If vertex $v$'s first incident edge is rejected at step $i \le m$, then conditional on the history through step $i$, the probability that none of the remaining $n - 2$ incident edges at $v$ arrives during $(i, m]$ is $\binom{N - i - (n - 2)}{m - i}/\binom{N - i}{m - i} \ge e^{-2A} + o(1)$ uniformly in $i \le m$, in which case $v \in Y_m$. Summing conditional probabilities yields $\E|Y_m| \ge (e^{-2A} + o(1)) \E T_m$, giving $\E R_m \le \E T_m = o(n)$ and $R_m = o_{\Pp}(n)$ by Markov's inequality.
+\end{proof}
+
+Note that Proposition~\ref{prop:necessary} allows $o(n)$ rejections: on $K_4$, the order $(12, 13, 23, 14, 24, 34)$ has $\tau_2 = 5$, and rejecting $12$ while buying $(13, 23, 14, 24)$ succeeds.
+
+\section{Degree excess of the first-appearance graph and the lower bound}\label{sec:excess}
+
+For any graph $H$ on $[n]$, define its total degree excess and deficit relative to $k$ by
+\[
+\ex(H) = \sum_{v = 1}^n \pos{d_H(v) - k}, \qquad \defi(H) = \sum_{v = 1}^n \pos{k - d_H(v)},
+\]
+which satisfy the exact accounting identity
+\begin{equation}\label{eq:account}
+2 e(H) = k n + \ex(H) - \defi(H).
+\end{equation}
+Adding or removing one edge changes $\ex$ by at most $2$.
+
+\begin{lemma}[Mixed-Poisson limit and concentration for $\ex(F)$]\label{lem:law}
+For any fixed vertex $v$, $d_F(v) \Rightarrow D = 1 + X$ where $U \sim \operatorname{Uniform}[0, 1]$ and $X \mid U \sim \operatorname{Poisson}(U)$. Moreover,
+\begin{equation}\label{eq:excesslimit}
+\frac{\ex(F)}{n} \xrightarrow{\;\Pp\;} a_k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Assign independent $\operatorname{Exp}(1/n)$ clocks to all $\binom{n}{2}$ edges of $K_n$; their order is uniform. Let $T$ be the minimum clock incident to $v$, realized by edge $v J$ (so $T \sim \operatorname{Exp}((n - 1)/n)$ and $J$ is uniform on $[n] \setminus \{v\}$, independently). The edge $v J$ contributes $1$ to $d_F(v)$, and an edge $v u$ ($u \notin \{v, J\}$) belongs to $F$ precisely when its clock exceeds $T$ and is the minimum clock incident to $u$. Put $X_n = d_F(v) - 1$. For fixed integer $r \ge 1$, summing over ordered $r$-tuples $(u_1, \dots, u_r)$ of distinct vertices outside $\{v, J\}$ and integrating over their root-edge clocks $s_i \ge t$ (independent of $(T, J)$ apart from exceeding $t$, while all edges outside $\{v\}$ are independent of $(T, J)$) gives
+\begin{equation}\label{eq:moment}
+\E\bigl[(X_n)_r \mid T = t, J\bigr] = \frac{(n - 2)_r}{n^r} e^{r t / n} \int_{[t, \infty)^r} \exp\!\left(-\frac{n - r}{n} \sum_{i = 1}^r s_i - \frac{1}{n} \sum_{1 \le i < j \le r} \max(s_i, s_j)\right) \mathrm{d}s_1 \cdots \mathrm{d}s_r.
+\end{equation}
+For $n > 2r + 2$, dropping the second negative sum bounds the right-hand side uniformly by $2^r$, while for fixed $t$ dominated convergence gives the limit $e^{-r t}$. Integrating against the density of $T$ yields $\E[(X_n)_r] \to \int_0^\infty e^{-(r + 1) t}\,\mathrm{d}t = \frac{1}{r + 1} = \E[(X)_r]$ for every $r \ge 0$. Because $\sum_{r \ge 0} z^r / ((r + 1) r!) = \int_0^1 e^{u z}\,\mathrm{d}u$ is entire, these factorial moments uniquely determine the law of $X$, and uniform boundedness of higher moments yields $n^{-1} \E \ex(F) = \E[\pos{d_F(v) - k}] \to a_k$.
+
+For concentration, resampling the clock of a single edge $u v$ alters only the minimum incident edge at $u$ or $v$, changing at most $4$ edges of $F$ and hence changing $\ex(F)$ by at most $8$; moreover, a change occurs only if the old or new clock is minimum at $u$ or $v$, which has probability at most $4/(n - 1)$. By the Efron--Stein inequality,
+\[
+\operatorname{Var}(\ex(F)) \le \frac{1}{2} \binom{n}{2} \cdot 8^2 \cdot \frac{4}{n - 1} = 64 n,
+\]
+so Chebyshev's inequality proves~\eqref{eq:excesslimit}.
+\end{proof}
+
+\begin{lemma}[Prefix truncation]\label{lem:truncate}
+For every edge order and every $m$, $0 \le \ex(F) - \ex(F_m) \le 2 |Z_m|$.
+\end{lemma}
+
+\begin{proof}
+Every first-appearance edge after time $m$ hits at least one vertex of $Z_m$; thus at most $|Z_m|$ such edges exist, and each increases $\ex$ by at most $2$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Fix $A > 0$ and put $m = \lfloor A n \rfloor$. With high probability $\tau_k > m$ (by Lemma~\ref{lem:degrees}), and on the intersection with success $\{\delta(B_{\tau_k}) \ge k\}$ we have $\defi(B_{\tau_k}) = 0$ and $F_m \setminus \{\text{rejected edges}\} \subseteq B_{\tau_k}$. Applying~\eqref{eq:account} and Lemma~\ref{lem:truncate},
+\[
+2 e(B_{\tau_k}) = k n + \ex(B_{\tau_k}) \ge k n + \ex(F_m) - 2 R_m \ge k n + \ex(F) - 2 |Z_m| - 2 R_m.
+\]
+By Lemma~\ref{lem:degrees}, Proposition~\ref{prop:necessary}, and Lemma~\ref{lem:law}, $e(B_{\tau_k})/n \ge k/2 + a_k/2 - e^{-2A} - o_{\Pp}(1)$. Choosing $A$ so that $e^{-2A} < \eta / 2$ completes the lower bound.
+\end{proof}
+
+\section{An asymptotically optimal three-phase strategy}\label{sec:upper}
+
+Fix $A > 0$ and $0 < \varepsilon < 1$, and set
+\begin{equation}\label{eq:B}
+B = A + \frac{4k}{\varepsilon^2}, \qquad m_A = \lfloor A n \rfloor, \qquad m_B = \lfloor B n \rfloor.
+\end{equation}
+Define the uncapped online strategy in three phases (stopping early if $\tau_k$ occurs first):
+\begin{enumerate}
+\item \emph{Phase~1 ($1 \le m \le m_A$):} Purchase $e_m$ if and only if $e_m$ is a first-appearance edge.
+\item \emph{Phase~2 ($m_A < m \le m_B$):} Purchase $e_m$ if $e_m$ is a first-appearance edge or both endpoints currently have purchased degree below $k$.
+\item \emph{Phase~3 ($m > m_B$):} Purchase $e_m$ if at least one endpoint currently has purchased degree below $k$, stopping at $\tau_k$.
+\end{enumerate}
+
+At every step, a vertex is isolated in $B_m$ if and only if it is isolated in $G_m$. A Phase~2 purchase between two vertices of purchased degree below $k$ (an \emph{efficient} purchase) lowers $\defi$ by $2$ and never increases $\ex$. Any other Phase~2 purchase is a first-appearance edge introducing a vertex of $Z_{m_A}$; since that fresh vertex gets degree $1 < k$ (using $k \ge 2$), such an edge increases $\ex$ by at most $1$. Therefore
+\begin{equation}\label{eq:Eupper}
+\ex(B_{m_B}) \le \ex(F_{m_A}) + |Z_{m_A}| \le \ex(F) + |Z_{m_A}|.
+\end{equation}
+
+\begin{lemma}[Phase~2 deficit reduction]\label{lem:fill}
+With high probability, at most $\varepsilon n$ vertices have degree below $k$ in $B_{m_B}$; hence $\defi(B_{m_B}) \le k \varepsilon n$.
+\end{lemma}
+
+\begin{proof}
+While at least $\varepsilon n$ vertices have purchased degree below $k$, the conditional probability that the next exposed edge joins two such vertices is at least $(\binom{\lceil \varepsilon n \rceil}{2} - m_B)/N \ge \varepsilon^2 / 2$ for large $n$. Replacing step indicators by $1$ after the deficient set first drops below $\varepsilon n$ yields a sum of $m_B - m_A$ indicators dominating $\operatorname{Bin}(m_B - m_A, \varepsilon^2 / 2)$, which has mean $(2k + o(1)) n$ and exceeds $k n / 2$ with high probability by Chernoff's bound. Since at most $k n / 2$ efficient purchases can ever occur (each reduces $\defi \le k n$ by $2$), the deficient set must drop below $\varepsilon n$ by time $m_B$ with high probability.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:future} at the fixed time $m_B$: with high probability every vertex receives at least $k - 1$ incident edges in $(m_B, \tau_k]$. Every vertex of $B_{m_B}$ with degree at least $1$ needs at most $k - 1$ further edges and is completed by Phase~3; every vertex isolated in $B_{m_B}$ is isolated in $G_{m_B}$, so by definition of $\tau_k$ it receives at least $k$ incident edges in $(m_B, \tau_k]$ and is also completed. Thus the uncapped strategy succeeds with high probability.
+
+Each Phase~3 purchase reduces $\defi$ by at least $1$, so at most $\defi(B_{m_B})$ edges are purchased in Phase~3. Using~\eqref{eq:account},~\eqref{eq:Eupper}, and Lemma~\ref{lem:fill}, with high probability
+\[
+e(B_{\tau_k}) \le e(B_{m_B}) + \defi(B_{m_B}) = \frac{k n + \ex(B_{m_B}) + \defi(B_{m_B})}{2} \le \frac{k n + \ex(F) + |Z_{m_A}| + k \varepsilon n}{2},
+\]
+so $e(B_{\tau_k})/n \le c_k + \frac{1}{2} e^{-2A} + \frac{1}{2} k \varepsilon + o_{\Pp}(1)$. Choosing fixed $A$ large and $\varepsilon$ small so that $\frac{1}{2} e^{-2A} + \frac{1}{2} k \varepsilon < \eta / 2$ yields a successful strategy with deterministic cap $\lceil (c_k + \eta) n \rceil$. Taking $\eta_j \downarrow 0$ along strictly increasing thresholds $n_j$ with failure probability at most $1/j$ gives a diagonal sequence with budget $(c_k + o(1)) n$.
+\end{proof}
+
+For $k = 1$, buying exactly $F$ succeeds deterministically and recovers $c_1 = 3/4$ (with $a_1 = 1/2$).
+
+\section{Closed forms, factorial bounds, finite verification, and open questions}\label{sec:eval}
+
+Integrating by parts gives $p_d = \Pp(D = d) = \frac{1}{(d - 1)!} \int_0^1 e^{-u} u^{d - 1}\,\mathrm{d}u = 1 - e^{-1} \sum_{j = 0}^{d - 1} \frac{1}{j!}$ for $d \ge 1$ and $\E D = 3/2$, whence
+\begin{equation}\label{eq:closed}
+a_k = \frac{3}{2} - k + \sum_{d = 1}^{k - 1} (k - d) p_d = \frac{k^2 - 3k + 3}{2} - \frac{1}{e} \sum_{d = 1}^{k - 1} (k - d) \sum_{j = 0}^{d - 1} \frac{1}{j!}.
+\end{equation}
+In particular, $a_2 = 1/2 - 1/e$, $a_3 = 3/2 - 4/e$, $c_2 = 5/4 - 1/(2e)$, and $c_3 = 9/4 - 2/e$. Moreover, retaining the $j = k$ term of~\eqref{eq:ak} (with $e^{-u} \ge e^{-1}$) and noting $\pos{x - k + 1} \le \binom{x}{k}$ (with $\E\binom{\operatorname{Poisson}(u)}{k} = u^k / k!$) yields, for every $k \ge 1$,
+\begin{equation}\label{eq:factorialbounds}
+\frac{1}{2 e (k + 1)!} \le c_k - \frac{k}{2} = \frac{a_k}{2} \le \frac{1}{2 (k + 1)!} < 2^{-k} \qquad (k \ge 2),
+\end{equation}
+showing that the online penalty $a_k / 2$ is strictly positive for every fixed $k$ yet decays factorially fast (Figure~\ref{fig:budget}).
+
+Three separate Python suites (\texttt{explore.py}, \texttt{audit.py}, and \texttt{independent\_audit.py}) verify all exact identities and finite controls: rigorous rational enclosures of $c_k$ for $1 \le k \le 30$ agreeing with 70-digit positive series and numerical quadrature to $< 10^{-55}$; exact Bellman DP optima on $K_4$ and $K_5$ (Table~\ref{tab:bellman}); exhaustive verification of Lemma~\ref{lem:obstruction} across 120,285 history/parameter cases on $K_4$ and $K_5$ (retaining $q_{4, 3} = 0$, confirming the factor $q_{n, k}$ cannot be dropped at finite $n$); all 720 edge orders on $K_4$; 20,480 degree-accounting transitions on $K_5$; and 16,800 policy-runs across 1,200 random streams ($n \in \{200, 500, 1000, 2000\}$, $k \in \{2, 3, 4\}$) plus 18 runs at $n = 60,000$ (Figures~\ref{fig:dynamics} and~\ref{fig:scaling}). As recorded transparently in Figures~\ref{fig:dynamics}--\ref{fig:scaling}, fixed delayed schedules ($A = 1.5, B = 5$) fail in 18/18 runs at $n = 60,000$ and succeed in only 18/1,200 runs at $n \le 2,000$ because $e^{-2C}\sqrt{\log n}/(k - 1)!$ in Lemma~\ref{lem:future} is still tiny at accessible $n$ (about $2.8 \times 10^{-4}$ at $n = 2000, k = 2, C = 5$); Theorem~\ref{thm:main} is strictly a fixed-$(k, \eta)$, $n \to \infty$ asymptotic theorem, and no finite run is used as proof.
+
+\begin{table}[tbp]
+\centering
+\caption{Exact Bellman DP maximum success probabilities on $K_4$ and $K_5$ (rational arithmetic).}
+\label{tab:bellman}
+\small
+\begin{tabular}{rrrr|rrrr}
+\toprule
+$n$ & $k$ & $b$ & Max $\Pp(\text{success})$ & $n$ & $k$ & $b$ & Max $\Pp(\text{success})$ \\
+\midrule
+4 & 2 & 4 & $8/15$ & 5 & 2 & 6 & $256/315$ \\
+4 & 2 & 5 & $1$ & 5 & 2 & 7 & $1$ \\
+5 & 2 & 5 & $53/189$ & 5 & 3 & 8 & $179/252$ \\
+ & & & & 5 & 3 & 9 & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_delayed_deficit_dynamics.pdf}
+\caption{Exact integer trajectory of one delayed-strategy run ($n = 60,000$, $k = 2$, seed $310200$, $A = 1.5$, $B = 5$). At $\tau_2 = 426,811$, Builder has purchased $67,422$ edges, yet $106$ vertices remain deficient by one unit each, illustrating why accessible finite $n$ lies outside the asymptotic $e^{-2C}\sqrt{\log n}$ regime of Lemma~\ref{lem:future}.}
+\label{fig:dynamics}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_finite_n_scaling_and_audit.pdf}
+\caption{Finite-size costs and verification counts. (a)--(c) Mean acceptance cost $E_{\mathrm{acc}}/n$ (orange, including all failed runs; 95\% Student-$t$ bars across 100 orders at $n \le 2000$ and 6 at $n = 60,000$), first-appearance diagnostic $k/2 + \ex(F)/(2n)$ (blue), and exact $c_k$ (teal). (d) Replayed exact and simulation counts across the standalone verification suites.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection*{Scope limits and open questions}
+Theorem~\ref{thm:main} determines the leading constant $c_k$ for fixed $k$ and success probability tending to $1$ at the exact hitting time $\tau_k$. Three natural open questions remain: (1) determine the optimal success probability achievable under a strictly subcritical budget $(c_k - \delta) n$; (2) identify the sharp second-order budget error term and effective finite-$n$ convergence rate; and (3) extend the optimal budget characterization to growing $k = k(n) \to \infty$.
+
+\section*{Acknowledgements and funding}
+This paper builds directly on the budget-constrained random graph model of A.~Frieze, M.~Krivelevich, and P.~Michaeli~\cite{FKM2025} and resolves the optimal minimum-degree budget question posed by K.~Katsamaktsis and S.~Letzter~\cite{KL2025}. Related models and recent status discussions appear in~\cite{EGNS2026,Anastos2022,AF2019}. While the greedy constant $o_k$, the case $c_1 = 3/4$, and the upper bound $c_k \le k/2 + 2^{-k}$ were known previously, the exact formula $c_k = k/2 + a_k/2$ for all fixed $k \ge 2$ (Theorem~\ref{thm:main}), the fresh-process isolation coupling (Lemma~\ref{lem:obstruction}), the mixed-Poisson excess concentration (Lemma~\ref{lem:law}), the three-phase matching upper bound, and the factorial enclosure~\eqref{eq:factorialbounds} are new contributions of this work. Research, literature checks, and computational verification were carried out by multiple AI agents, including Anthropic Claude, OpenAI Codex, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/first-appearances-optimal-online-minimum-degree-budget}
+archive the LaTeX source files, vector figures, figure-generation script, and all three standalone Python verification scripts (\texttt{explore.py}, \texttt{audit.py}, and \texttt{independent\_audit.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper builds on the prior work of the human mathematicians cited in the references (including \cite{KL2025,FKM2025,EGNS2026}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 6 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.1), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 4 Neon and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample searches on small and boundary cases (including the $K_4$ finite rejection counterexample and the $q_{4, 3} = 0$ boundary check), exact-arithmetic Python scripts, and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled exposition revision, notation auditing, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate shortcuts (such as equating the original and fresh hitting times in Lemma~\ref{lem:obstruction}, dropping $q_{n, k}$ at finite $n$, or claiming finite-$n$ empirical convergence from delayed-schedule runs) were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources (published journal PDFs and public preprints), verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed Python verification scripts combining exact rational arithmetic (tolerance $0$) across 120285 cases of the obstruction inequality on $K_4$ and $K_5$ ($4 \le n \le 5$, $1 \le k \le 3$), 20480 degree-accounting transitions, 720 complete $K_4$ edge orders, 8 exact Bellman DP budgets, and rigorous rational enclosures for $1 \le k \le 30$ (tolerance $10^{-60}$), alongside 16800 finite policy-runs across 1200 random orders ($200 \le n \le 2000$, $2 \le k \le 4$) and 18 runs at $n = 60000$, re-deriving load-bearing numbers from scratch on small and boundary cases. No formal proof assistant was used for the proofs in this paper. All numerical checks and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, symbol table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open questions remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\appendix
+
+\section{Table of symbols}\label{app:symbols}
+
+Table~\ref{tab:symbols} lists the main notation used throughout the paper.
+
+\begin{table}[hbp]
+\centering
+\caption{Symbols used throughout the paper.}
+\label{tab:symbols}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.24\linewidth}p{0.54\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Symbol & Meaning & Where defined \\
+\midrule
+$n, N, G_m, B_m$ & Vertex count, $\binom{n}{2}$, exposed graph, and purchased graph at step $m$ & Section~\ref{sec:intro} \\
+$\tau_k, c_k, o_k$ & Minimum-degree-$k$ hitting time, optimal budget constant, greedy constant & Section~\ref{sec:intro} \\
+$U, X, D, a_k$ & $\operatorname{Uniform}[0, 1]$, $\operatorname{Poisson}(U)$, $1 + X$, limiting excess $\E[\pos{D - k}]$ & Section~\ref{sec:intro} \\
+$Z_m, Y_m, q_{n, k}$ & Exposed isolates, purchased-only isolates, unique-deficient probability & Section~\ref{sec:prelim} \\
+$F_m, F, R_m$ & First-appearance graph up to $m$, full first-appearance graph, rejections & Section~\ref{sec:obstruction} \\
+$\ex(H), \defi(H)$ & Total degree excess $\sum \pos{d_H(v) - k}$ and deficit $\sum \pos{k - d_H(v)}$ & Section~\ref{sec:excess} \\
+$A, B, \varepsilon, m_A, m_B$ & Fixed three-phase strategy parameters and phase boundary times & Section~\ref{sec:upper} \\
+$p_d$ & Limiting first-appearance degree probability $\Pp(D = d)$ & Section~\ref{sec:eval} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Anastos2022}
+M. Anastos,
+\emph{Constructing Hamilton cycles and perfect matchings efficiently},
+arXiv:2209.09860v2, 2022.
+
+\bibitem{AF2019}
+M. Anastos and A. Frieze,
+\emph{Hamilton cycles in random graphs with minimum degree at least 3: an improved analysis},
+Random Structures Algorithms 57 (2020), 865--878, arXiv:1906.01433.
+
+\bibitem{EGNS2026}
+A. Espuny D\'iaz, F. Garbe, T. Naia, and Z. Smith,
+\emph{Graph factors and powers of Hamilton cycles in the budget-constrained random graph process},
+arXiv:2502.20870v2, 2026.
+
+\bibitem{FKM2025}
+A. Frieze, M. Krivelevich, and P. Michaeli,
+\emph{Fast construction on a restricted budget},
+Random Structures Algorithms 67 (2025), e70031, doi:10.1002/rsa.70031, arXiv:2207.07251.
+
+\bibitem{KL2025}
+K. Katsamaktsis and S. Letzter,
+\emph{Building graphs with high minimum degree on a budget},
+European J. Combin. 129 (2025), 104119, doi:10.1016/j.ejc.2025.104119, arXiv:2401.15812.
+
+\bibitem{MathBrainRepo}
+Y. Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit 44fc2652c52c,
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y. Shmalo,
+\emph{Math Brain},
+Zenodo, doi:10.5281/zenodo.24150837,
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y. Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit adfee1819ee9,
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
