@@ -1,5 +1,7 @@
 # First appearances and the optimal online minimum-degree budget
 
+Zenodo: [doi:10.5281/zenodo.24718989](https://doi.org/10.5281/zenodo.24718989) (all versions).
+
 **Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Overview
